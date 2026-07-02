@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": ["Bash(bunx biome *)", "Bash(bun -e ' *)"]
+  },
+  "enabledPlugins": {
+    "expo@claude-plugins-official": true
+  }
+}
