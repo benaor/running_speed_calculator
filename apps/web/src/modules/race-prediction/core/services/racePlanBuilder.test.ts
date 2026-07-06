@@ -21,14 +21,22 @@ describe("regular plan", () => {
   });
 
   test("integer distance (5k) has no partial segment", () => {
-    const plan = racePlanBuilder.build(Distance.unsafe(5), Duration.unsafe(1500), RaceStrategy.regular());
+    const plan = racePlanBuilder.build(
+      Distance.unsafe(5),
+      Duration.unsafe(1500),
+      RaceStrategy.regular(),
+    );
     expect(plan).toHaveLength(5); // 5 full km, no partial
     expect(plan.every((s) => !s.isPartial)).toBe(true);
     expect(Math.round(plan[plan.length - 1]?.cumulativeTime ?? 0)).toBe(1500);
   });
 
   test("marathon (42.195) splits into full + fractional partial", () => {
-    const plan = racePlanBuilder.build(Distance.unsafe(42.195), Duration.unsafe(12600), RaceStrategy.regular());
+    const plan = racePlanBuilder.build(
+      Distance.unsafe(42.195),
+      Duration.unsafe(12600),
+      RaceStrategy.regular(),
+    );
     expect(plan).toHaveLength(43); // 42 full km + 1 partial
     const last = plan[plan.length - 1];
     expect(last?.isPartial).toBe(true);
@@ -37,7 +45,11 @@ describe("regular plan", () => {
   });
 
   test("sub-kilometer distance is a single partial segment", () => {
-    const plan = racePlanBuilder.build(Distance.unsafe(0.5), Duration.unsafe(120), RaceStrategy.regular());
+    const plan = racePlanBuilder.build(
+      Distance.unsafe(0.5),
+      Duration.unsafe(120),
+      RaceStrategy.regular(),
+    );
     expect(plan).toHaveLength(1); // no full km, just the partial
     expect(plan[0]?.isPartial).toBe(true);
     expect(plan[0]?.distanceKm ?? 0).toBeCloseTo(0.5, 4);
@@ -58,7 +70,11 @@ describe("negative split", () => {
   test("total preserved on a fractional distance (half marathon)", () => {
     const strategy = RaceStrategy.negative(4);
     if (!strategy.ok) throw new Error("bad fixture");
-    const plan = racePlanBuilder.build(Distance.unsafe(21.1), Duration.unsafe(6000), strategy.value);
+    const plan = racePlanBuilder.build(
+      Distance.unsafe(21.1),
+      Duration.unsafe(6000),
+      strategy.value,
+    );
     const last = plan[plan.length - 1];
     expect(Math.round(last?.cumulativeTime ?? 0)).toBe(6000);
     // first full km slower than last full km (ignore the trailing partial)

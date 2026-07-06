@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import path from "node:path";
 import plugin from "bun-plugin-tailwind";
+import reactCompiler from "./bun-plugin-react-compiler";
 
 if (process.argv.includes("--help") || process.argv.includes("-h")) {
   console.log(`
@@ -138,7 +139,7 @@ console.log(
 const result = await Bun.build({
   entrypoints,
   outdir,
-  plugins: [plugin],
+  plugins: [plugin, reactCompiler],
   minify: true,
   target: "browser",
   sourcemap: "linked",
