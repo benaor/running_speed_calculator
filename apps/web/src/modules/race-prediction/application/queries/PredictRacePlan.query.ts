@@ -3,7 +3,10 @@ import { Duration } from "../../core/entities/Duration.entity";
 import { RaceStrategy } from "../../core/entities/RaceStrategy.entity";
 import { type RaceSegment, racePlanBuilder } from "../../core/services/racePlanBuilder";
 import { riegelPredictor } from "../../core/services/riegelPredictor";
-import { trainingPacesCalculator } from "../../core/services/trainingPacesCalculator";
+import {
+  type TrainingZonePace,
+  trainingPacesCalculator,
+} from "../../core/services/trainingPacesCalculator";
 import { err, ok, type Result } from "../../core/shared/Result";
 import type { RacePredictionReadModel } from "../readmodels/RacePrediction.readModel";
 
@@ -65,12 +68,9 @@ export class PredictRacePlanQuery {
         this.riegelExponent,
       ),
       avgPaceSeconds = predictedTimeSeconds / targetDistanceKm,
-      trainingPaces = trainingPacesCalculator.compute(avgPaceSeconds).map((tp) => ({
-        zoneKey: tp.zone.key,
-        label: tp.zone.label,
-        hint: tp.zone.hint,
-        paceSeconds: tp.pace,
-      })),
+      trainingPaces = trainingPacesCalculator
+        .compute(avgPaceSeconds)
+        .map(trainingZonePaceToReadModel),
       plan = racePlanBuilder
         .build(targetDistanceKm, predictedTimeSeconds, strategy)
         .map(raceSegmentToReadModel);
@@ -92,4 +92,11 @@ const raceSegmentToReadModel = (s: RaceSegment) => ({
   isPartial: s.isPartial,
   paceSeconds: s.pace,
   cumulativeSeconds: s.cumulativeTime,
+});
+
+const trainingZonePaceToReadModel = (tp: TrainingZonePace) => ({
+  zoneKey: tp.zone.key,
+  label: tp.zone.label,
+  hint: tp.zone.hint,
+  paceSeconds: tp.pace,
 });
