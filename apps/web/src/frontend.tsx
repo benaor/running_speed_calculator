@@ -5,6 +5,7 @@
  * It is included in `src/index.html`.
  */
 
+import { DependenciesProvider } from "@modules/shared/infrastructure/ui/hooks/useDependencies";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 
@@ -12,7 +13,11 @@ function start() {
   const container = document.getElementById("root");
   if (!container) return;
   const root = createRoot(container);
-  root.render(<App />);
+  root.render(
+    <DependenciesProvider>
+      <App />
+    </DependenciesProvider>,
+  );
 }
 
 if (document.readyState === "loading") {

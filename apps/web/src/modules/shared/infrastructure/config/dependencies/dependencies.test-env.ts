@@ -1,3 +1,5 @@
 import type { Dependencies } from "./Dependencies.type";
 
-export const testDependencies: Dependencies = {};
+export const testDependencies: Dependencies = {
+  raceRecapExporter: { export: () => {} },
+};

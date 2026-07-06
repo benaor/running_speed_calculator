@@ -1,4 +1,5 @@
-// biome-ignore lint/complexity/noBannedTypes: intentionally empty, populated by setup-* commands
+import type { RaceRecapExporter } from "@modules/race-prediction/core/ports/RaceRecapExporter.port";
+
 export type Dependencies = {
-  // Services will be added by setup-* commands
+  raceRecapExporter: RaceRecapExporter;
 };
