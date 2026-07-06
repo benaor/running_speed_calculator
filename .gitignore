@@ -17,3 +17,7 @@ web-build/
 # OS / editor
 .DS_Store
 *.log
+
+# Superpowers (private specs, plans, agent scratch)
+.superpowers/
+docs/superpowers/
