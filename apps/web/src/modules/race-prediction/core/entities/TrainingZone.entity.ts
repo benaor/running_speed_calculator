@@ -4,12 +4,12 @@ export interface TrainingZone {
   key: TrainingZoneKey;
   label: string;
   hint: string;
-  fractionOfVma: number;
+  paceCoefficient: number;
 }
 
 export const TRAINING_ZONES: readonly TrainingZone[] = [
-  { key: "footing", label: "Footing", hint: "récupération", fractionOfVma: 0.73 },
-  { key: "endurance", label: "Endurance", hint: "fondamentale", fractionOfVma: 0.78 },
-  { key: "seuil", label: "Seuil", hint: "tempo", fractionOfVma: 0.89 },
-  { key: "vma", label: "VMA", hint: "fractionné", fractionOfVma: 1.0 },
+  { key: "footing", label: "Footing", hint: "récupération", paceCoefficient: 1.3 },
+  { key: "endurance", label: "Endurance", hint: "fondamentale", paceCoefficient: 1.2 },
+  { key: "seuil", label: "Seuil", hint: "tempo", paceCoefficient: 1.06 },
+  { key: "vma", label: "VMA", hint: "fractionné", paceCoefficient: 0.95 },
 ];

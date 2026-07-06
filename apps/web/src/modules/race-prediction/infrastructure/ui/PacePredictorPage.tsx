@@ -1,9 +1,7 @@
 import { EmptyState } from "./components/organisms/EmptyState";
 import { PageHeader } from "./components/organisms/PageHeader";
 import { PredictionForm } from "./components/organisms/PredictionForm/PredictionForm";
-import { RacePlanPanel } from "./components/organisms/RacePlanPanel";
-import { ResultHero } from "./components/organisms/ResultHero";
-import { TrainingPacesPanel } from "./components/organisms/TrainingPacesPanel";
+import { PredictionResult } from "./components/organisms/PredictionResult";
 import { useRacePredictionViewModel } from "./viewModels/useRacePrediction.viewModel";
 
 export const PacePredictorPage = () => {
@@ -30,23 +28,7 @@ export const PacePredictorPage = () => {
             {state.result === null ? (
               <EmptyState />
             ) : (
-              <>
-                <ResultHero
-                  targetDistanceKm={state.result.targetDistanceKm}
-                  predictedTimeSeconds={state.result.predictedTimeSeconds}
-                  avgPaceSeconds={state.result.avgPaceSeconds}
-                  strategy={state.result.strategy}
-                />
-                <TrainingPacesPanel trainingPaces={state.result.trainingPaces} />
-                <RacePlanPanel plan={state.result.plan} strategy={state.result.strategy} />
-                <button
-                  type="button"
-                  onClick={handlers.downloadPdf}
-                  className="no-print flex h-12.5 w-full items-center justify-center gap-2.5 rounded-[14px] border-[1.5px] border-orange bg-white font-display text-[14.5px] font-extrabold text-[#d63a0f] hover:bg-[#fff3ee]"
-                >
-                  <span className="text-base">⤓</span> Télécharger le récap PDF
-                </button>
-              </>
+              <PredictionResult racePrediction={state.result} />
             )}
           </section>
         </div>

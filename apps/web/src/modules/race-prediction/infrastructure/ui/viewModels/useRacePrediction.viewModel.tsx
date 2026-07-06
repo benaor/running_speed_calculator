@@ -1,11 +1,9 @@
-import { useDependencies } from "@modules/shared/infrastructure/ui/hooks/useDependencies";
 import { useMemo, useState } from "react";
 import { PredictRacePlanQuery } from "../../../application/queries/PredictRacePlan.query";
 import type { RacePredictionReadModel } from "../../../application/readmodels/RacePrediction.readModel";
 import { usePredictionForm } from "../components/organisms/PredictionForm/usePredictionForm";
 
 export const useRacePredictionViewModel = () => {
-  const { raceRecapExporter } = useDependencies();
   const { form, errors, setErrors, ...fieldSetters } = usePredictionForm();
 
   const [result, setResult] = useState<RacePredictionReadModel | null>(null);
@@ -23,14 +21,11 @@ export const useRacePredictionViewModel = () => {
     }
   };
 
-  const downloadPdf = () => raceRecapExporter.export();
-
   return {
     state: { form, errors, result },
     handlers: {
       ...fieldSetters,
       calculate,
-      downloadPdf,
     },
   };
 };

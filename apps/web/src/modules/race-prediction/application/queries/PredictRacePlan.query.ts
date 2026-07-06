@@ -1,10 +1,9 @@
 import { Distance } from "../../core/entities/Distance.entity";
 import { Duration } from "../../core/entities/Duration.entity";
 import { RaceStrategy } from "../../core/entities/RaceStrategy.entity";
-import { racePlanBuilder } from "../../core/services/racePlanBuilder";
+import { type RaceSegment, racePlanBuilder } from "../../core/services/racePlanBuilder";
 import { riegelPredictor } from "../../core/services/riegelPredictor";
 import { trainingPacesCalculator } from "../../core/services/trainingPacesCalculator";
-import { vmaEstimator } from "../../core/services/vmaEstimator";
 import { err, ok, type Result } from "../../core/shared/Result";
 import type { RacePredictionReadModel } from "../readmodels/RacePrediction.readModel";
 
@@ -62,25 +61,19 @@ export class PredictRacePlanQuery {
       predictedTimeSeconds = riegelPredictor.predict(
         recentDistance.value,
         recentTime.value,
-        targetDistance.value,
+        targetDistanceKm,
         this.riegelExponent,
       ),
-      avgPaceSeconds = predictedTimeSeconds / targetDistance.value,
-      vma = vmaEstimator.estimate(recentDistance.value, recentTime.value),
-      trainingPaces = trainingPacesCalculator.compute(vma).map((tp) => ({
+      avgPaceSeconds = predictedTimeSeconds / targetDistanceKm,
+      trainingPaces = trainingPacesCalculator.compute(avgPaceSeconds).map((tp) => ({
         zoneKey: tp.zone.key,
         label: tp.zone.label,
         hint: tp.zone.hint,
         paceSeconds: tp.pace,
       })),
       plan = racePlanBuilder
-        .build(targetDistance.value, predictedTimeSeconds, strategy)
-        .map((s) => ({
-          km: s.km,
-          isPartial: s.isPartial,
-          paceSeconds: s.pace,
-          cumulativeSeconds: s.cumulativeTime,
-        }));
+        .build(targetDistanceKm, predictedTimeSeconds, strategy)
+        .map(raceSegmentToReadModel);
 
     return ok({
       targetDistanceKm,
@@ -92,3 +85,11 @@ export class PredictRacePlanQuery {
     });
   }
 }
+
+// Anticorruption layer to convert internal RaceSegment to read model representation
+const raceSegmentToReadModel = (s: RaceSegment) => ({
+  km: s.km,
+  isPartial: s.isPartial,
+  paceSeconds: s.pace,
+  cumulativeSeconds: s.cumulativeTime,
+});

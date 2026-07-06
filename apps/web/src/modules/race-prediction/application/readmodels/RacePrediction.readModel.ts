@@ -2,17 +2,17 @@ import type { RaceStrategy } from "../../core/entities/RaceStrategy.entity";
 import type { TrainingZoneKey } from "../../core/entities/TrainingZone.entity";
 
 export interface TrainingPaceReadModel {
-  zoneKey: TrainingZoneKey;
-  label: string;
-  hint: string;
-  paceSeconds: number;
+  readonly zoneKey: TrainingZoneKey;
+  readonly label: string;
+  readonly hint: string;
+  readonly paceSeconds: number;
 }
 
 export interface RacePlanRowReadModel {
-  km: number;
-  isPartial: boolean;
-  paceSeconds: number;
-  cumulativeSeconds: number;
+  readonly km: number;
+  readonly isPartial: boolean;
+  readonly paceSeconds: number;
+  readonly cumulativeSeconds: number;
 }
 
 export interface RacePredictionReadModel {
