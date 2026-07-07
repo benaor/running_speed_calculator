@@ -1,6 +1,6 @@
-import { WindowPrintRaceRecapExporter } from "@modules/race-prediction/infrastructure/adapters/WindowPrintRaceRecapExporter.adapter";
+import { HttpRaceRecapExporter } from "@modules/race-prediction/infrastructure/adapters/HttpRaceRecapExporter.adapter";
 import type { Dependencies } from "./Dependencies.type";
 
 export const prodDependencies: Dependencies = {
-  raceRecapExporter: new WindowPrintRaceRecapExporter(),
+  raceRecapExporter: new HttpRaceRecapExporter(),
 };

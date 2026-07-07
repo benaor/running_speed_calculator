@@ -1,15 +1,12 @@
-export type TrainingZoneKey = "footing" | "endurance" | "seuil" | "vma";
+import type { TrainingZoneKey } from "core";
 
-export interface TrainingZone {
-  key: TrainingZoneKey;
-  label: string;
-  hint: string;
-  paceCoefficient: number;
-}
+export type { TrainingZoneKey } from "core";
 
-export const TRAINING_ZONES: readonly TrainingZone[] = [
-  { key: "footing", label: "Footing", hint: "récupération", paceCoefficient: 1.3 },
-  { key: "endurance", label: "Endurance", hint: "fondamentale", paceCoefficient: 1.2 },
-  { key: "seuil", label: "Seuil", hint: "tempo", paceCoefficient: 1.06 },
-  { key: "vma", label: "VMA", hint: "fractionné", paceCoefficient: 0.95 },
-];
+// UI copy attached to each core training zone. The zone vocabulary itself
+// (keys, labels, coefficients) lives in the shared `core` package.
+export const ZONE_HINTS: Record<TrainingZoneKey, string> = {
+  footing: "récupération",
+  endurance: "fondamentale",
+  seuil: "tempo",
+  vma: "fractionné",
+};

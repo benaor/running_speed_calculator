@@ -25,10 +25,13 @@ export const PacePredictorPage = () => {
           />
 
           <section className="flex min-w-0 flex-col gap-4.5">
-            {state.result === null ? (
+            {state.submission === null ? (
               <EmptyState />
             ) : (
-              <PredictionResult racePrediction={state.result} />
+              <PredictionResult
+                racePrediction={state.submission.result}
+                form={state.submission.form}
+              />
             )}
           </section>
         </div>

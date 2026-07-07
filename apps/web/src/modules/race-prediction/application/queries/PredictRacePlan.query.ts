@@ -1,13 +1,17 @@
-import { Distance } from "../../core/entities/Distance.entity";
-import { Duration } from "../../core/entities/Duration.entity";
-import { RaceStrategy } from "../../core/entities/RaceStrategy.entity";
-import { type RaceSegment, racePlanBuilder } from "../../core/services/racePlanBuilder";
-import { riegelPredictor } from "../../core/services/riegelPredictor";
 import {
+  type RaceStrategy as CoreStrategy,
+  err,
+  kilometers,
+  ok,
+  predictRacePlan,
+  type RacePlanRow,
+  type Result,
   type TrainingZonePace,
-  trainingPacesCalculator,
-} from "../../core/services/trainingPacesCalculator";
-import { err, ok, type Result } from "../../core/shared/Result";
+  time,
+} from "core";
+import { Distance } from "../../core/entities/Distance.entity";
+import { RaceStrategy } from "../../core/entities/RaceStrategy.entity";
+import { ZONE_HINTS } from "../../core/entities/TrainingZone.entity";
 import type { RacePredictionReadModel } from "../readmodels/RacePrediction.readModel";
 
 export interface PredictRacePlanInput {
@@ -25,11 +29,15 @@ export type PredictRacePlanFieldErrors = Partial<
   >
 >;
 
+// User-facing copy for core's structured INVALID_TIME error.
+const INVALID_TIME_LABEL = "Format attendu hh:mm:ss (ex. 00:45:00).";
+
 const toNumber = (text: string): number => Number.parseFloat(text.replace(",", "."));
 
-export class PredictRacePlanQuery {
-  constructor(private readonly riegelExponent: number = 1.06) {}
+const toCoreStrategy = (strategy: RaceStrategy): CoreStrategy =>
+  strategy.kind === "negative" ? "negativeSplit" : "steady";
 
+export class PredictRacePlanQuery {
   execute(
     input: PredictRacePlanInput,
   ): Result<RacePredictionReadModel, PredictRacePlanFieldErrors> {
@@ -38,8 +46,8 @@ export class PredictRacePlanQuery {
     const recentDistance = Distance.of(toNumber(input.recentDistanceKm));
     if (!recentDistance.ok) errors.recentDistanceKm = recentDistance.error.message;
 
-    const recentTime = Duration.parse(input.recentTime);
-    if (!recentTime.ok) errors.recentTime = recentTime.error.message;
+    const recentTime = time.parse(input.recentTime);
+    if (!recentTime.ok) errors.recentTime = INVALID_TIME_LABEL;
 
     const targetDistance = Distance.of(toNumber(input.targetDistanceKm));
     if (!targetDistance.ok) errors.targetDistanceKm = targetDistance.error.message;
@@ -47,6 +55,7 @@ export class PredictRacePlanQuery {
     let strategy: RaceStrategy = RaceStrategy.regular();
     if (input.strategyKind === "negative") {
       const parsed = RaceStrategy.negative(toNumber(input.negativeIntensityPercent));
+
       if (!parsed.ok) errors.negativeIntensityPercent = parsed.error.message;
       else strategy = parsed.value;
     }
@@ -60,43 +69,37 @@ export class PredictRacePlanQuery {
       return err(errors);
     }
 
-    const targetDistanceKm = targetDistance.value,
-      predictedTimeSeconds = riegelPredictor.predict(
-        recentDistance.value,
-        recentTime.value,
-        targetDistanceKm,
-        this.riegelExponent,
-      ),
-      avgPaceSeconds = predictedTimeSeconds / targetDistanceKm,
-      trainingPaces = trainingPacesCalculator
-        .compute(avgPaceSeconds)
-        .map(trainingZonePaceToReadModel),
-      plan = racePlanBuilder
-        .build(targetDistanceKm, predictedTimeSeconds, strategy)
-        .map(raceSegmentToReadModel);
+    const prediction = predictRacePlan({
+      recentDistance: kilometers(recentDistance.value),
+      recentTime: recentTime.value,
+      targetDistance: kilometers(targetDistance.value),
+      strategy: toCoreStrategy(strategy),
+      intensity: strategy.kind === "negative" ? strategy.intensityPercent : undefined,
+    });
 
     return ok({
-      targetDistanceKm,
-      predictedTimeSeconds,
-      avgPaceSeconds,
       strategy,
-      trainingPaces,
-      plan,
+      avgPaceSeconds: prediction.avgPace,
+      targetDistanceKm: targetDistance.value,
+      predictedTimeSeconds: prediction.predictedTime,
+      trainingPaces: prediction.trainingPaces.map(trainingZonePaceToReadModel),
+      plan: prediction.rows.map(coreSegmentToReadModel),
     });
   }
 }
 
-// Anticorruption layer to convert internal RaceSegment to read model representation
-const raceSegmentToReadModel = (s: RaceSegment) => ({
-  km: s.km,
-  isPartial: s.isPartial,
-  paceSeconds: s.pace,
-  cumulativeSeconds: s.cumulativeTime,
+// Anticorruption layer to convert core zones/segments to read model representation.
+const trainingZonePaceToReadModel = (zonePace: TrainingZonePace) => ({
+  zoneKey: zonePace.key,
+  label: zonePace.label,
+  hint: ZONE_HINTS[zonePace.key],
+  paceSeconds: zonePace.secondsPerKm,
 });
 
-const trainingZonePaceToReadModel = (tp: TrainingZonePace) => ({
-  zoneKey: tp.zone.key,
-  label: tp.zone.label,
-  hint: tp.zone.hint,
-  paceSeconds: tp.pace,
+const coreSegmentToReadModel = (segment: RacePlanRow) => ({
+  km: segment.km,
+  // The only fractional segment is the final partial kilometre.
+  isPartial: !Number.isInteger(segment.km),
+  paceSeconds: segment.paceSecPerKm,
+  cumulativeSeconds: segment.cumulativeTimeSec,
 });

@@ -10,7 +10,7 @@ const validInput = {
 };
 
 test("returns a ReadModel for valid input", () => {
-  const result = new PredictRacePlanQuery(1.06).execute(validInput);
+  const result = new PredictRacePlanQuery().execute(validInput);
   expect(result.ok).toBe(true);
   if (!result.ok) return;
   expect(result.value.targetDistanceKm).toBe(21.1);
@@ -20,28 +20,8 @@ test("returns a ReadModel for valid input", () => {
   expect(result.value.strategy).toEqual({ kind: "regular" });
 });
 
-test("uses default Riegel exponent of 1.06 when none is provided", () => {
-  const withDefault = new PredictRacePlanQuery().execute(validInput);
-  const withExplicit = new PredictRacePlanQuery(1.06).execute(validInput);
-  expect(withDefault.ok).toBe(true);
-  expect(withExplicit.ok).toBe(true);
-  if (!withDefault.ok || !withExplicit.ok) return;
-  expect(withDefault.value.predictedTimeSeconds).toBe(withExplicit.value.predictedTimeSeconds);
-});
-
-test("passes the Riegel exponent through to the prediction", () => {
-  const soft = new PredictRacePlanQuery(1.0).execute(validInput);
-  const steep = new PredictRacePlanQuery(1.1).execute(validInput);
-  expect(soft.ok).toBe(true);
-  expect(steep.ok).toBe(true);
-  if (!soft.ok || !steep.ok) return;
-  // exponent 1.0 = linear scaling: 2700 * 2.11
-  expect(soft.value.predictedTimeSeconds).toBeCloseTo(5697, 6);
-  expect(steep.value.predictedTimeSeconds).toBeGreaterThan(soft.value.predictedTimeSeconds);
-});
-
 test("maps every training zone to the read model", () => {
-  const result = new PredictRacePlanQuery(1.06).execute(validInput);
+  const result = new PredictRacePlanQuery().execute(validInput);
   expect(result.ok).toBe(true);
   if (!result.ok) return;
   const zones = result.value.trainingPaces;
@@ -51,15 +31,16 @@ test("maps every training zone to the read model", () => {
     { zoneKey: "seuil", label: "Seuil", hint: "tempo" },
     { zoneKey: "vma", label: "VMA", hint: "fractionné" },
   ]);
-  // paces = avgPace (282.371...) × zone coefficient
-  expect(zones[0]?.paceSeconds).toBeCloseTo(367.0828237239595, 6);
-  expect(zones[1]?.paceSeconds).toBeCloseTo(338.845683437, 6);
-  expect(zones[2]?.paceSeconds).toBeCloseTo(299.313687036, 6);
-  expect(zones[3]?.paceSeconds).toBeCloseTo(268.252832721, 6);
+  // paces = entered race pace (2700 / 10 = 270 s/km) × zone coefficient,
+  // matching the server-side PDF (core trainingPaces contract).
+  expect(zones[0]?.paceSeconds).toBeCloseTo(351, 6);
+  expect(zones[1]?.paceSeconds).toBeCloseTo(324, 6);
+  expect(zones[2]?.paceSeconds).toBeCloseTo(286.2, 6);
+  expect(zones[3]?.paceSeconds).toBeCloseTo(256.5, 6);
 });
 
 test("maps race-plan segments to the read model with a final partial km", () => {
-  const result = new PredictRacePlanQuery(1.06).execute(validInput);
+  const result = new PredictRacePlanQuery().execute(validInput);
   expect(result.ok).toBe(true);
   if (!result.ok) return;
   expect(result.value.plan).toHaveLength(22);
@@ -76,7 +57,7 @@ test("maps race-plan segments to the read model with a final partial km", () => 
 });
 
 test("parses comma decimal separators", () => {
-  const result = new PredictRacePlanQuery(1.06).execute({
+  const result = new PredictRacePlanQuery().execute({
     ...validInput,
     targetDistanceKm: "10,5",
   });
@@ -86,7 +67,7 @@ test("parses comma decimal separators", () => {
 });
 
 test("applies a negative-split strategy so early km are slower than late km", () => {
-  const result = new PredictRacePlanQuery(1.06).execute({
+  const result = new PredictRacePlanQuery().execute({
     ...validInput,
     targetDistanceKm: "10",
     strategyKind: "negative",

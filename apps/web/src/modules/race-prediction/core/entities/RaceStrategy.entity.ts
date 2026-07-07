@@ -1,5 +1,5 @@
+import { err, ok, type Result } from "core";
 import type { DomainError } from "../errors/DomainError.error";
-import { err, ok, type Result } from "../shared/Result";
 
 export type RaceStrategy = { kind: "regular" } | { kind: "negative"; intensityPercent: number };
 
